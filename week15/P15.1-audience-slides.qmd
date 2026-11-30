@@ -1,0 +1,97 @@
+---
+title: "Exercise P15.1: Three Audiences & Quarto Slides"
+subtitle: "STAT 540 — Week 15"
+author: "Your Name Here"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    code-fold: false
+---
+
+## Overview
+
+Practice tailoring communication for different audiences and build presentation slides for your final project.
+
+## Task 1: Three Audience Versions
+
+Take one finding from a previous project. Write three versions:
+
+### Version 1: Technical Abstract (one paragraph, ~150 words)
+
+> *[Your technical version — include method names, metrics, confidence intervals]*
+
+### Version 2: Executive Summary (one paragraph, ~100 words)
+
+> *[Your executive version — key finding, business implication, recommendation]*
+
+### Version 3: General Public (one paragraph, ~75 words)
+
+> *[Your public version — no jargon, clear takeaway]*
+
+**Your turn:** What changed between versions? What did you add or remove?
+
+> *[Your reflection]*
+
+## Task 2: Build Quarto Slides
+
+Create a 10-slide presentation deck for your final project using Quarto revealjs:
+
+```yaml
+---
+title: "Your Final Project Title"
+author: "Your Name"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    incremental: true
+---
+
+## Research Question
+
+## Data
+
+## Methods
+
+## Key Finding 1
+
+## Key Finding 2
+
+## Limitations
+
+## Recommendations
+
+## Questions?
+```
+
+**Deliverable:** Submit the `.qmd` slide file.
+
+## Task 3: Peer Feedback
+
+Provide structured feedback on two classmates' final project drafts using this template:
+
+### Peer Review for [Classmate Name]:
+
+| Dimension | Score (1-5) | Specific Feedback |
+|-----------|-------------|-------------------|
+| Clarity of question | | |
+| Methods justification | | |
+| Results interpretation | | |
+| Limitations honesty | | |
+| Communication quality | | |
+| Reproducibility | | |
+
+**One thing that works well:** *[specific]*
+
+**One thing to improve:** *[specific]*
+
+## Submission
+
+```bash
+git add week15/exercises/P15.1*
+git commit -m "Complete Exercise P15.1: Audience versions and Quarto slides"
+git push origin main
+```

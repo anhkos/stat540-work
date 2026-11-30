@@ -1,0 +1,77 @@
+---
+title: "Exercise R13.1: Build and Deploy a Shiny App"
+subtitle: "STAT 540 — Week 13"
+author: "Your Name Here"
+date: last-modified
+execute:
+  enabled: false
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    code-fold: false
+---
+
+## Overview
+
+Build a Shiny app with reactive inputs and deploy it to shinyapps.io. This exercise directly supports Project 3.
+
+## Task 1: Build a Shiny App
+
+Create an app that lets users explore a dataset interactively. Minimum requirements:
+
+- At least 2 input widgets (slider, dropdown, checkbox, etc.)
+- At least 1 reactive plot
+- At least 1 summary statistic or table that updates with filters
+- A title and clear labels
+
+```{r}
+library(shiny)
+library(ggplot2)
+
+ui <- fluidPage(
+  titlePanel("Your App Title"),
+  sidebarLayout(
+    sidebarPanel(
+      # Your inputs here
+    ),
+    mainPanel(
+      plotOutput("plot"),
+      verbatimTextOutput("stats")
+    )
+  )
+)
+
+server <- function(input, output) {
+  # Your reactive logic here
+}
+
+shinyApp(ui, server)
+```
+
+## Task 2: Deploy to shinyapps.io
+
+1. Create a free account at [shinyapps.io](https://www.shinyapps.io/)
+2. Deploy your app using `rsconnect::deployApp()`
+3. Test the public URL from a different device
+
+**Your deployed URL:** *[paste here]*
+
+## Task 3: UX Checklist
+
+Verify your app meets these criteria:
+
+- [ ] Title clearly describes the app's purpose
+- [ ] Default view shows meaningful content (no blank screen)
+- [ ] All inputs have labels and sensible defaults
+- [ ] Plot has title, axis labels, and legend (if applicable)
+- [ ] App works on a different device/browser
+
+## Submission
+
+```bash
+git add week13/exercises/R13.1*
+git commit -m "Complete Exercise R13.1: Shiny app built and deployed"
+git push origin main
+```

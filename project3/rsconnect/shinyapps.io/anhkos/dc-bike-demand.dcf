@@ -1,0 +1,11 @@
+name: dc-bike-demand
+title:
+username: anhkos
+account: anhkos
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18546353
+appGuid:
+bundleId: 12883205
+url: https://anhkos.shinyapps.io/dc-bike-demand/
+version: 1

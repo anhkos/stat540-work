@@ -1,0 +1,81 @@
+---
+title: "Exercise R15.1: Parameterized Quarto Report"
+subtitle: "STAT 540 — Week 15"
+author: "Your Name Here"
+date: last-modified
+execute:
+  enabled: false
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    code-fold: false
+---
+
+## Overview
+
+Create a parameterized Quarto report and render it for multiple parameter sets.
+
+## Task 1: Build a Parameterized Report
+
+Create a file `report_template.qmd` with parameters for a grouping variable:
+
+```yaml
+---
+title: "Analysis Report"
+params:
+  species: "Adelie"
+format: html
+---
+```
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(palmerpenguins)
+
+filtered <- penguins |> filter(species == params$species, !is.na(body_mass_g))
+
+cat(paste("## Report for", params$species, "Penguins\n"))
+cat(paste("N =", nrow(filtered), "observations\n"))
+
+summary(filtered$body_mass_g)
+
+ggplot(filtered, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(color = "steelblue") +
+  labs(title = paste(params$species, "— Flipper Length vs Body Mass"))
+```
+
+## Task 2: Render for 3 Parameter Sets
+
+Render the report three times with different parameters:
+
+```bash
+quarto render report_template.qmd -P species:Adelie -o adelie_report.html
+quarto render report_template.qmd -P species:Chinstrap -o chinstrap_report.html
+quarto render report_template.qmd -P species:Gentoo -o gentoo_report.html
+```
+
+**Your turn:** Confirm all three rendered correctly. What changed between reports? What stayed the same?
+
+> *[Your answer]*
+
+## Task 3: Final Project Draft Structure
+
+Using the report structure from Module 1, create an outline for your final project. Fill in at least one sentence per section:
+
+1. **Executive Summary:** *[one sentence]*
+2. **Introduction:** *[one sentence]*
+3. **Methods:** *[one sentence]*
+4. **Results:** *[one sentence]*
+5. **Limitations:** *[one sentence]*
+6. **Conclusion:** *[one sentence]*
+
+## Submission
+
+```bash
+git add week15/exercises/R15.1*
+git commit -m "Complete Exercise R15.1: Parameterized Quarto report"
+git push origin main
+```

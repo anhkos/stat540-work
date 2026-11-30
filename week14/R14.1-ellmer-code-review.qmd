@@ -1,0 +1,55 @@
+---
+title: "Exercise R14.1: LLM-Assisted Coding with ellmer"
+subtitle: "STAT 540 — Week 14"
+author: "Your Name Here"
+date: last-modified
+execute:
+  enabled: false
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    code-fold: false
+---
+
+## Overview
+
+Use the ellmer package to interact with an LLM from R. Generate code suggestions and critically evaluate them.
+
+## Task 1: Use ellmer for EDA Suggestions
+
+```{r}
+library(ellmer)
+
+chat <- chat_anthropic(system_prompt = "You are a helpful data science assistant.")
+response <- chat$chat("Suggest 5 EDA questions for the diamonds dataset in ggplot2. For each, provide the R code.")
+cat(response)
+```
+
+**Your turn:** Pick 2 of the 5 suggestions. Run the code. Did it work? Were the results insightful?
+
+> *[Your evaluation]*
+
+## Task 2: Code Review with an LLM
+
+Take a piece of code you wrote earlier in the course. Ask an LLM to review it:
+
+```{r}
+# Paste your code into a chat$chat() call asking for review
+# Document each suggestion: correct, incorrect, or stylistic
+```
+
+| Suggestion | Correct? | Verified How? | Will Implement? |
+|-----------|----------|---------------|-----------------|
+| *[1]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
+| *[2]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
+| *[3]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
+
+## Submission
+
+```bash
+git add week14/exercises/R14.1*
+git commit -m "Complete Exercise R14.1: LLM-assisted coding with ellmer"
+git push origin main
+```
