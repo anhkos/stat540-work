@@ -1,10 +1,11 @@
 ---
 title: "Exercise R14.1: LLM-Assisted Coding with ellmer"
 subtitle: "STAT 540 — Week 14"
-author: "Your Name Here"
+author: "Sokhna Amar"
 date: last-modified
 execute:
-  enabled: false
+  enabled: true
+  warning: false
 format:
   html:
     theme: cosmo
@@ -17,39 +18,155 @@ format:
 
 Use the ellmer package to interact with an LLM from R. Generate code suggestions and critically evaluate them.
 
+*Note: the template uses `chat_anthropic()`. I did not use an API key; I used `chat_ollama()` with a local model, **phi4-mini** (temperature 0.2, seed 42). The chunks that call the model are not re-run when rendering; the responses they produced are saved in `llm_outputs/` and shown below.*
+
 ## Task 1: Use ellmer for EDA Suggestions
 
 ```{r}
+#| eval: false
 library(ellmer)
 
-chat <- chat_anthropic(system_prompt = "You are a helpful data science assistant.")
-response <- chat$chat("Suggest 5 EDA questions for the diamonds dataset in ggplot2. For each, provide the R code.")
-cat(response)
+new_chat <- function() {
+  chat_ollama(model = "phi4-mini",
+              system_prompt = "You are a helpful data science assistant.",
+              params = params(seed = 42, temperature = 0.2), echo = "none")
+}
+response <- new_chat()$chat("Suggest 5 EDA questions for the diamonds dataset in ggplot2. For each, provide the R code.")
+writeLines(response, "llm_outputs/r14_task1_eda.md")
 ```
+
+::: {.callout-note collapse="true"}
+## Model response (verbatim)
+
+```{r}
+#| echo: false
+#| output: asis
+cat(readLines("llm_outputs/r14_task1_eda.md", encoding = "UTF-8"), sep = "\n")
+```
+:::
 
 **Your turn:** Pick 2 of the 5 suggestions. Run the code. Did it work? Were the results insightful?
 
-> *[Your evaluation]*
+I picked suggestion 1 (carat and price) and suggestion 2 (color and price), and ran the model's code unchanged.
+
+### Suggestion 1: How does carat weight affect price?
+
+```{r}
+#| error: true
+library(ggplot2)
+
+ggplot(diamonds, aes(x = carat)) +
+  geom_histogram(aes(y = ..count..), bins = 30) +
+  labs(title = "Distribution of Carat Weight", x = "Carat Weight") +
+  theme_minimal()
+
+ggplot(diamonds, aes(x = price / 1000)) +
+  geom_point(aes(color = carat)) +
+  scale_color_gradient(low="blue", high="red") +
+  labs(title = "Price vs Carat Weight", x = "Price (in thousands)", y = "") +
+  theme_minimal()
+```
+
+Corrected version:
+
+```{r}
+ggplot(diamonds, aes(carat, price)) +
+  geom_point(alpha = 0.05, color = "#0072B2") +
+  labs(title = "Heavier diamonds cost more", x = "Carat", y = "Price (US$)") +
+  theme_minimal()
+cor(diamonds$carat, diamonds$price)
+```
+
+### Suggestion 2: How does color affect price?
+
+```{r}
+#| error: true
+ggplot(diamonds, aes(x = cut)) +
+  geom_bar(aes(y = ..count..), fill = "lightblue", alpha=0.7) +
+  labs(title="Distribution by Cut Type") +
+  theme_minimal()
+
+ggplot(diamonds, aes(x = color, y = price / 1000, fill = cut)) +
+  geom_boxplot() +
+  scale_fill_manual(values=c("lightblue", "pink")) +
+  labs(title = "Price Distribution by Color and Cut Type") +
+  theme_minimal()
+```
+
+Corrected version:
+
+```{r}
+ggplot(diamonds, aes(color, price)) +
+  geom_boxplot(fill = "#56B4E9", outlier.alpha = 0.1) +
+  scale_y_log10() +
+  labs(title = "Price by color grade (D is best, J is worst)",
+       x = "Color grade", y = "Price (US$, log scale)") +
+  theme_minimal()
+aggregate(cbind(price, carat) ~ color, data = diamonds, FUN = median)
+```
+
+> *Neither suggestion worked as written. In suggestion 1, the first plot ran (with a deprecated `..count..` syntax) but only showed the distribution of carat, and the second, which was supposed to answer the question, failed because `geom_point()` had no y aesthetic. In suggestion 2, the first plot was about cut rather than color, and the second failed because the manual fill scale supplied 2 colors for 5 cut levels. The model also reused the same unrelated cut bar chart in suggestions 3 to 5. After fixing the code, the questions themselves were worthwhile. Carat and price are strongly correlated (r = 0.92). Median price is higher for the worse color grades (about $4,234 for J versus $1,838 for D), which looks backwards until you see that J diamonds are also much heavier (median 1.11 vs 0.53 carats), so carat confounds the comparison.*
 
 ## Task 2: Code Review with an LLM
 
-Take a piece of code you wrote earlier in the course. Ask an LLM to review it:
+I asked the model to review the model-evaluation code from my Project 2.
 
 ```{r}
-# Paste your code into a chat$chat() call asking for review
-# Document each suggestion: correct, incorrect, or stylistic
+#| eval: false
+code <- 'rmse <- function(a, p) sqrt(mean((a - p)^2))
+r2   <- function(a, p) 1 - sum((a - p)^2) / sum((a - mean(a))^2)
+
+evaluate <- function(fit, name) {
+  smear <- mean(exp(residuals(fit)))       # back-transform with smearing
+  ptr <- predict(fit, train); pte <- predict(fit, test)
+  tibble(model = name,
+         r2_train = r2(train$log_cnt, ptr), adj_r2 = glance(fit)$adj.r.squared,
+         AIC = AIC(fit), BIC = BIC(fit),
+         rmse_log_train = rmse(train$log_cnt, ptr), rmse_log_test = rmse(test$log_cnt, pte),
+         r2_test = r2(test$log_cnt, pte),
+         rmse_cnt_train = rmse(train$cnt, exp(ptr) * smear),
+         rmse_cnt_test = rmse(test$cnt, exp(pte) * smear),
+         mae_cnt_test = mean(abs(test$cnt - exp(pte) * smear)))
+}'
+review <- new_chat()$chat(paste0("Review this R code, which evaluates lm models of log(bike rental counts). Give exactly 3 numbered suggestions.\n\n", code))
+writeLines(review, "llm_outputs/r14_task2_review.md")
 ```
+
+::: {.callout-note collapse="true"}
+## Model response (verbatim)
+
+```{r}
+#| echo: false
+#| output: asis
+cat(readLines("llm_outputs/r14_task2_review.md", encoding = "UTF-8"), sep = "\n")
+```
+:::
+
+### Verification
+
+The suggestion to replace my R² with a squared correlation can be tested directly. If predictions are systematically off, a good measure should get worse:
+
+```{r}
+r2 <- function(a, p) 1 - sum((a - p)^2) / sum((a - mean(a))^2)
+actual    <- log(diamonds$price)
+predicted <- fitted(lm(log(price) ~ log(carat), data = diamonds))
+c(r2 = r2(actual, predicted), cor_squared = cor(actual, predicted)^2)
+c(r2 = r2(actual, predicted + 1), cor_squared = cor(actual, predicted + 1)^2)  # biased by +1
+```
+
+On my actual Project 2 test set the two measures were close (0.9283 for my R², 0.9284 for the squared correlation), but when I shifted every prediction by 1 on the log scale, my R² fell to 0.49 while the squared correlation stayed at 0.93.
 
 | Suggestion | Correct? | Verified How? | Will Implement? |
 |-----------|----------|---------------|-----------------|
-| *[1]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
-| *[2]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
-| *[3]* | *[Y/N/Partial]* | *[method]* | *[Y/N + why]* |
+| 1. Replace my `rmse` with the "built-in" `metrics::RMSE()` from the `Metrics` package | **N** | Installed `Metrics`: the function is `Metrics::rmse`, `RMSE` is not exported, and there is no package called `metrics`. It is also not built into R. | N: the code fails, and my one-line function needs no dependency |
+| 2. Replace my R² with `cor(actual, predicted)^2` | **N** | Compared both measures (above). They agree on training data for a linear model with an intercept, but the squared correlation ignores bias on new data. | N: it would hide poor test predictions |
+| 3. Break `evaluate()` into smaller helper functions | **Partial** (stylistic) | Read the refactored code: the only new helper wraps the nonexistent `metrics::RMSE`, and it renames output columns. | N: the function is already short |
+| 4. Add comments explaining each calculation | **Y** (stylistic) | Read the code: comments do not change results, though some of the model's comments mislabel squared correlation as R². | Y: a few comments, especially on the smearing step, would help readers |
 
 ## Submission
 
 ```bash
-git add week14/exercises/R14.1*
+git add week14/R14.1* week14/llm_outputs/r14*
 git commit -m "Complete Exercise R14.1: LLM-assisted coding with ellmer"
 git push origin main
 ```
