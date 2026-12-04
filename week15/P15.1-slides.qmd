@@ -1,0 +1,108 @@
+---
+title: "When Do People Ride? Predicting Hourly Bike Rentals"
+author: "Sokhna Amar"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    incremental: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+library(dplyr)
+library(ggplot2)
+library(readr)
+
+bike <- read_csv("../project2/data/hour.csv", show_col_types = FALSE) |>
+  filter(hum > 0) |>
+  mutate(day_type = if_else(workingday == 1, "Working day", "Weekend / holiday"))
+```
+
+## Research Question
+
+- Which weather and calendar factors are associated with hourly bike rentals?
+- How well can they predict demand?
+- Does the daily pattern differ between working and non-working days?
+
+## Data
+
+- Capital Bikeshare, Washington DC, 2011-2012 (UCI Machine Learning Repository)
+- 17,357 hours after removing one day of failed humidity readings
+- Outcome: rentals per hour (median 142, strongly right-skewed)
+- Predictors: temperature, humidity, wind, weather, season, year, hour, type of day
+
+## Methods
+
+- Linear regression on log(rentals), 80/20 train/test split
+- **Baseline:** temperature, humidity, wind
+- **Improved:** adds season, weather category, year, and hour × working day
+- Compared using test error, R², AIC and BIC; checked diagnostics
+
+## Key Finding 1: Two Different Days
+
+```{r}
+#| fig-width: 10
+#| fig-height: 4.5
+bike |>
+  group_by(day_type, hr) |>
+  summarise(rentals = mean(cnt), .groups = "drop") |>
+  ggplot(aes(hr, rentals, color = day_type, linetype = day_type)) +
+  geom_line(linewidth = 1.3) +
+  scale_color_manual(values = c("Working day" = "#0072B2", "Weekend / holiday" = "#D55E00")) +
+  scale_linetype_manual(values = c("Working day" = "solid", "Weekend / holiday" = "dashed")) +
+  scale_x_continuous(breaks = seq(0, 21, 3)) +
+  labs(x = "Hour of day (0 = midnight)", y = "Average rentals per hour",
+       color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 18) +
+  theme(legend.position = "top")
+```
+
+Chart: observed averages. Model estimate under the same conditions: working days have about **5.2×** the rentals at 8 AM and about **half** at 2 PM.
+
+## Key Finding 2: Weather and Growth
+
+Holding the other factors fixed:
+
+- Each 1°C warmer: about **3.9% more** rentals
+- Rain or snow vs. clear: about **45% fewer**
+- 2012 vs. 2011: about **60% more**
+
+## How Good Is the Model?
+
+| On held-out data | Baseline | Improved |
+|---|---|---|
+| R² (log rentals) | 0.26 | 0.93 |
+| RMSE (rentals per hour) | 197 | 72 |
+
+- Training and test results are similar, so no sign of overfitting
+
+## Limitations
+
+- One city, 2011-2012; ridership was growing quickly
+- Counts are completed rentals, not true demand
+- Less reliable overnight and in rain or snow
+- A random split likely overstates forecasting accuracy
+- Associations, not causes
+
+## Recommendations
+
+- Plan working days and non-working days separately
+- Prepare for commute peaks around 8 AM and 5-6 PM on working days
+- Use weather forecasts to adjust expected volume
+- Before acting: re-test on recent data with a time-based split
+
+## From Model to App
+
+- **DC Bike Share Demand Explorer** (Shiny)
+- Filter past demand by year, season, weather, type of day and temperature
+- Predict an hour's rentals, with an 80% range and warnings
+
+## Questions?
+
+Data: Fanaee-T and Gama, UCI Bike Sharing Dataset

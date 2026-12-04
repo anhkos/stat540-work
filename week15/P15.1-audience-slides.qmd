@@ -1,7 +1,7 @@
 ---
 title: "Exercise P15.1: Three Audiences & Quarto Slides"
 subtitle: "STAT 540 — Week 15"
-author: "Your Name Here"
+author: "Sokhna Amar"
 date: last-modified
 format:
   html:
@@ -17,81 +17,36 @@ Practice tailoring communication for different audiences and build presentation 
 
 ## Task 1: Three Audience Versions
 
-Take one finding from a previous project. Write three versions:
+The finding, from Project 2: the daily pattern of bike rentals differs sharply between working and non-working days.
 
 ### Version 1: Technical Abstract (one paragraph, ~150 words)
 
-> *[Your technical version — include method names, metrics, confidence intervals]*
+> *We modeled log hourly rentals from the Capital Bikeshare system (Washington DC, 2011-2012; n = 17,357 hours) using ordinary least squares with temperature, humidity, wind speed, season, weather category, year, and an hour-of-day by working-day interaction, fit to a random 80% training sample. The interaction substantially improved on the corresponding additive model (F = 819 on 23 df, p < 0.001). Holding other covariates fixed, working days had 5.17 times the expected rentals of non-working days at 8 AM (95% CI 4.82 to 5.55), but 0.50 times at 2 PM (95% CI 0.46 to 0.53). Ratios are exponentiated linear contrasts on the log scale. The full model achieved a test R² of 0.93 and RMSE of 72 rentals per hour. Residuals were heteroscedastic, particularly overnight; robust (HC3) standard errors did not change conclusions for the main coefficients, although the intervals above use ordinary standard errors. The random split likely overstates forecasting performance.*
 
 ### Version 2: Executive Summary (one paragraph, ~100 words)
 
-> *[Your executive version — key finding, business implication, recommendation]*
+> *Bike demand follows two different daily schedules. On working days it spikes with the commute: at 8 AM there are about five times as many rentals as on a weekend or holiday under the same conditions. In early afternoon the pattern reverses, with working days seeing only about half as many. A single average daily schedule would therefore leave stations poorly stocked at key times. We recommend separate rebalancing and staffing plans for working and non-working days. Because this evidence comes from 2011-2012, the pattern should be confirmed on current data before committing resources.*
 
 ### Version 3: General Public (one paragraph, ~75 words)
 
-> *[Your public version — no jargon, clear takeaway]*
+> *When do people in Washington DC grab a shared bike? It depends on the day. On workdays, rides surge in the morning and early evening as people travel to and from work. At 8 in the morning there are about five times as many rides as on a weekend or holiday. On days off, people ride more in the middle of the day. This is based on rides from 2011 and 2012, so habits may have changed.*
 
 **Your turn:** What changed between versions? What did you add or remove?
 
-> *[Your reflection]*
+> *The core finding stayed the same, but the purpose of each version differed. The technical abstract keeps the sample size, model specification, test statistic, confidence intervals, fit metrics, and diagnostic caveats so that another analyst could judge the method. The executive summary removes the method names and intervals, rounds 5.17 to "about five times," and adds what the technical version lacked: why it matters and what to do. The public version drops the recommendation and business language, uses everyday words such as "days off" instead of "non-working days," and tells the story through times of day. I kept one limitation in every version, in a form suited to the reader, because simplifying should not remove the fact that the data are old.*
 
 ## Task 2: Build Quarto Slides
 
-Create a 10-slide presentation deck for your final project using Quarto revealjs:
-
-```yaml
----
-title: "Your Final Project Title"
-author: "Your Name"
-format:
-  revealjs:
-    theme: simple
-    slide-number: true
-    incremental: true
----
-
-## Research Question
-
-## Data
-
-## Methods
-
-## Key Finding 1
-
-## Key Finding 2
-
-## Limitations
-
-## Recommendations
-
-## Questions?
-```
-
-**Deliverable:** Submit the `.qmd` slide file.
+The deck is in `P15.1-slides.qmd` (render it to view). It has a title slide plus ten content slides: Research Question, Data, Methods, two Key Findings, model performance, Limitations, Recommendations, the app, and Questions.
 
 ## Task 3: Peer Feedback
 
-Provide structured feedback on two classmates' final project drafts using this template:
-
-### Peer Review for [Classmate Name]:
-
-| Dimension | Score (1-5) | Specific Feedback |
-|-----------|-------------|-------------------|
-| Clarity of question | | |
-| Methods justification | | |
-| Results interpretation | | |
-| Limitations honesty | | |
-| Communication quality | | |
-| Reproducibility | | |
-
-**One thing that works well:** *[specific]*
-
-**One thing to improve:** *[specific]*
+N/A
 
 ## Submission
 
 ```bash
-git add week15/exercises/P15.1*
+git add week15/P15.1*.qmd
 git commit -m "Complete Exercise P15.1: Audience versions and Quarto slides"
 git push origin main
 ```
