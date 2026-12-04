@@ -1,0 +1,45 @@
+---
+title: "Analysis Report: `r params$species` Penguins"
+params:
+  species: "Adelie"
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: true
+---
+
+```{r}
+#| label: report
+#| message: false
+#| warning: false
+#| output: asis
+library(dplyr)
+library(ggplot2)
+library(palmerpenguins)
+
+# Fail loudly if the parameter is misspelled, rather than producing an empty report
+stopifnot(params$species %in% levels(penguins$species))
+
+filtered <- penguins |> filter(species == params$species, !is.na(body_mass_g))
+
+cat(paste("## Report for", params$species, "Penguins\n\n"))
+cat(paste("N =", nrow(filtered), "observations\n\n"))
+```
+
+## Body mass (g)
+
+```{r}
+summary(filtered$body_mass_g)
+```
+
+## Flipper length and body mass
+
+```{r}
+cor(filtered$flipper_length_mm, filtered$body_mass_g)
+
+ggplot(filtered, aes(x = flipper_length_mm, y = body_mass_g)) +
+  geom_point(color = "steelblue") +
+  labs(title = paste(params$species, "— Flipper Length vs Body Mass"),
+       x = "Flipper length (mm)", y = "Body mass (g)")
+```

@@ -1,7 +1,7 @@
 ---
 title: "Exercise R15.1: Parameterized Quarto Report"
 subtitle: "STAT 540 — Week 15"
-author: "Your Name Here"
+author: "Sokhna Amar"
 date: last-modified
 execute:
   enabled: false
@@ -19,33 +19,20 @@ Create a parameterized Quarto report and render it for multiple parameter sets.
 
 ## Task 1: Build a Parameterized Report
 
-Create a file `report_template.qmd` with parameters for a grouping variable:
+The parameterized report is in `report_template.qmd`. It takes one parameter, `species`, and uses it in the title, the data filter, the headings, and the plot title.
 
 ```yaml
 ---
-title: "Analysis Report"
+title: "Analysis Report: `r params$species` Penguins"
 params:
   species: "Adelie"
-format: html
+format:
+  html:
+    embed-resources: true
 ---
 ```
 
-```{r}
-library(dplyr)
-library(ggplot2)
-library(palmerpenguins)
-
-filtered <- penguins |> filter(species == params$species, !is.na(body_mass_g))
-
-cat(paste("## Report for", params$species, "Penguins\n"))
-cat(paste("N =", nrow(filtered), "observations\n"))
-
-summary(filtered$body_mass_g)
-
-ggplot(filtered, aes(x = flipper_length_mm, y = body_mass_g)) +
-  geom_point(color = "steelblue") +
-  labs(title = paste(params$species, "— Flipper Length vs Body Mass"))
-```
+I made three small changes to the starter code: the title includes the species, the chunk that prints headings uses `output: asis` so they render as headings, and a `stopifnot()` check stops the render if the species name is misspelled.
 
 ## Task 2: Render for 3 Parameter Sets
 
@@ -59,23 +46,29 @@ quarto render report_template.qmd -P species:Gentoo -o gentoo_report.html
 
 **Your turn:** Confirm all three rendered correctly. What changed between reports? What stayed the same?
 
-> *[Your answer]*
+| Species | N | Mean body mass (g) | Range (g) | Correlation: flipper length and body mass |
+|---|---|---|---|---|
+| Adelie | 151 | 3,701 | 2,850 to 4,775 | 0.47 |
+| Chinstrap | 68 | 3,733 | 2,700 to 4,800 | 0.64 |
+| Gentoo | 123 | 5,076 | 3,950 to 6,300 | 0.70 |
+
+> *All three reports rendered. The things that changed all came from the data or the parameter: the title and headings, the number of observations, the body mass summary, the correlation, and the points and axis ranges in the plot. Gentoo penguins are clearly the heaviest (mean about 5,076 g), while Adelie and Chinstrap are similar to each other (about 3,700 g). The link between flipper length and body mass is positive in all three but weakest for Adelie. The structure stayed the same: the same sections, code, plot style, and axis labels. That is the benefit of parameterizing: one change to the template updates every report. One caution is that each plot chooses its own axis ranges, so the plots should not be compared by eye without reading the axes.*
 
 ## Task 3: Final Project Draft Structure
 
 Using the report structure from Module 1, create an outline for your final project. Fill in at least one sentence per section:
 
-1. **Executive Summary:** *[one sentence]*
-2. **Introduction:** *[one sentence]*
-3. **Methods:** *[one sentence]*
-4. **Results:** *[one sentence]*
-5. **Limitations:** *[one sentence]*
-6. **Conclusion:** *[one sentence]*
+1. **Executive Summary:** *Hourly bike rentals in Washington DC follow very different daily patterns on working and non-working days, and a regression model that accounts for this explains about 93% of the variation in log rentals on held-out data.*
+2. **Introduction:** *Bike-share operators need to know when demand will be high, so I ask which weather and calendar factors are associated with hourly rentals and how well they predict them.*
+3. **Methods:** *Using the UCI Bike Sharing data (2011-2012), I removed 22 hours with failed humidity readings, split the data 80/20, and compared a weather-only linear model of log rentals with one adding season, weather category, year, and a working day by hour interaction.*
+4. **Results:** *The improved model reduced test error from about 197 to 72 rentals per hour (RMSE), and at 8 AM a working day had about 5.2 times the rentals of a non-working day under the same conditions.*
+5. **Limitations:** *The data cover one system in 2011-2012, counts are completed rentals rather than true demand, error variance is not constant, and the random split probably makes performance look better than true forecasting would be.*
+6. **Conclusion:** *Time of day combined with type of day is the key to describing demand, so planning should treat working and non-working days separately, and the next step is to test this on newer data with a time-based split.*
 
 ## Submission
 
 ```bash
-git add week15/exercises/R15.1*
+git add week15/R15.1* week15/report_template.qmd week15/*_report.html
 git commit -m "Complete Exercise R15.1: Parameterized Quarto report"
 git push origin main
 ```
